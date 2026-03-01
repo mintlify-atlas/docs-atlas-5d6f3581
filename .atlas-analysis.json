@@ -1,0 +1,41 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "Wikipedia Extractor",
+  "projectDescription": "A Python CLI tool to extract content and links from Wikipedia articles related to a specific keyword",
+  "theme": "palm",
+  "primaryColor": "#3366CC",
+  "lightColor": "#5B9BD5",
+  "darkColor": "#1E4D8B",
+  "navigation": {
+    "groups": [
+      {
+        "group": "Get Started",
+        "pages": ["introduction", "installation", "quickstart"]
+      },
+      {
+        "group": "Usage",
+        "pages": ["usage/command-reference", "usage/examples", "usage/output-format"]
+      },
+      {
+        "group": "API Reference",
+        "pages": ["api/utils", "api/extractor"]
+      },
+      {
+        "group": "Resources",
+        "pages": ["troubleshooting", "contributing", "license"]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Extract Wikipedia articles by keyword search",
+    "Batch scraping up to 10,000 related articles",
+    "Structured JSON output with URLs and content",
+    "Progress tracking with tqdm"
+  ],
+  "publicApiSurface": [
+    "wiki_extractor.py --keyword --num_urls --output",
+    "generate_final_list(page_url)",
+    "generate_output_dictionary(element)",
+    "generate_json(final_list, output_file_name)"
+  ]
+}
