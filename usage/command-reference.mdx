@@ -1,0 +1,136 @@
+---
+title: 'Command Reference'
+description: 'Complete reference for all Wikipedia Extractor CLI commands and arguments'
+---
+
+## Synopsis
+
+```bash
+python wiki_extractor.py --keyword KEYWORD --num_urls NUM_URLS --output OUTPUT
+```
+
+## Description
+
+The Wikipedia Extractor CLI tool searches Wikipedia for articles related to a keyword and extracts their content and URLs. All three arguments are required for the tool to function.
+
+## Required Arguments
+
+<ParamField path="--keyword" type="string" required>
+  The search term to find related Wikipedia articles. Multi-word keywords are automatically formatted for URL encoding (spaces replaced with `+`).
+  
+  **Example:**
+  ```bash
+  --keyword="Indian Historical Events"
+  ```
+</ParamField>
+
+<ParamField path="--num_urls" type="integer" required>
+  The number of Wikipedia article URLs to scrape and extract content from.
+  
+  **Constraints:**
+  - Minimum: 1
+  - Maximum: 10,000
+  
+  **Example:**
+  ```bash
+  --num_urls=100
+  ```
+  
+  <Warning>
+    Requesting more than 10,000 results will cause the program to exit with an error: "An error has occurred while searching: Could not retrieve results. Up to 10000 search results are supported, but results starting at 10000 were requested."
+  </Warning>
+  
+  <Note>
+    When requesting more than 5,000 results, the tool automatically splits the request into two API calls:
+    - First call: retrieves results 1-5,000 (offset=0)
+    - Second call: retrieves remaining results (offset=5,000)
+    
+    The results are then concatenated into a single output file.
+  </Note>
+</ParamField>
+
+<ParamField path="--output" type="string" required>
+  The filename where the extracted data will be saved in JSON format. The `.json` extension is optional.
+  
+  **Behavior:**
+  - If the filename includes `.json`, it's used as-is
+  - If the filename lacks `.json`, the extension is automatically appended
+  
+  **Examples:**
+  ```bash
+  --output="results.json"    # Creates results.json
+  --output="results"          # Creates results.json
+  ```
+</ParamField>
+
+## Complete Examples
+
+### Basic Search
+
+```bash
+python wiki_extractor.py --keyword="Python programming" --num_urls=10 --output="python_articles.json"
+```
+
+### Multi-word Keywords
+
+```bash
+python wiki_extractor.py --keyword="Artificial Intelligence" --num_urls=50 --output="ai_research"
+```
+
+### Large Result Set (Under 5,000)
+
+```bash
+python wiki_extractor.py --keyword="History" --num_urls=3000 --output="history_articles.json"
+```
+
+### Large Result Set (Over 5,000)
+
+```bash
+python wiki_extractor.py --keyword="Science" --num_urls=8000 --output="science_articles.json"
+```
+
+<Note>
+  This example will trigger the automatic split behavior, making two separate API requests.
+</Note>
+
+### Maximum Results
+
+```bash
+python wiki_extractor.py --keyword="Technology" --num_urls=10000 --output="tech_articles.json"
+```
+
+<Warning>
+  Attempting to use `--num_urls=10001` or higher will cause an immediate error.
+</Warning>
+
+## Exit Codes
+
+| Code | Description |
+|------|-------------|
+| 0    | Successful execution |
+| 1    | Error: Requested more than 10,000 results |
+| 1    | Error: Invalid arguments or missing required parameters |
+
+## Technical Details
+
+### API Endpoint
+
+The tool uses the Wikipedia Search API with the following format:
+
+```
+https://en.wikipedia.org/w/index.php?title=Special:Search&limit={limit}&offset={offset}&profile=default&search={keyword}&ns0=1
+```
+
+### Pagination Logic
+
+- **Requests ≤ 5,000:** Single API call with offset=0
+- **Requests > 5,000 and ≤ 10,000:** Two API calls
+  - Call 1: limit=num_urls, offset=0
+  - Call 2: limit=(num_urls - 5000), offset=5000
+  - Results are concatenated before JSON output
+
+### Keyword Formatting
+
+Keywords are automatically formatted for URL encoding:
+- Spaces are replaced with `+` symbols
+- Example: "Machine Learning" becomes "Machine+Learning"

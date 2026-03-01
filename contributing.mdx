@@ -1,0 +1,233 @@
+---
+title: Contributing
+description: Guidelines for contributing to Wikipedia Extractor
+icon: code-pull-request
+---
+
+Thank you for your interest in contributing to Wikipedia Extractor! This guide will help you get started with contributing to both the tool and its documentation.
+
+## How to Contribute
+
+### Contributing to the Code
+
+<Steps>
+  <Step title="Fork the repository">
+    Fork the [Wikipedia Extractor repository](https://github.com/shyam-patadia/Wikipedia_Extractor) on GitHub.
+  </Step>
+
+  <Step title="Clone your fork">
+    ```bash
+    git clone https://github.com/YOUR_USERNAME/Wikipedia_Extractor.git
+    cd Wikipedia_Extractor
+    ```
+  </Step>
+
+  <Step title="Create a branch">
+    Create a branch for your changes:
+    ```bash
+    git checkout -b feature/your-feature-name
+    ```
+
+    Use descriptive branch names:
+    - `feature/` for new features
+    - `fix/` for bug fixes
+    - `docs/` for documentation updates
+  </Step>
+
+  <Step title="Make your changes">
+    - Write clean, readable code
+    - Follow existing code style and conventions
+    - Add comments for complex logic
+    - Test your changes thoroughly
+  </Step>
+
+  <Step title="Test your changes">
+    Test the tool with various scenarios:
+    ```bash
+    # Test with small number of URLs
+    python wiki_extractor.py --keyword="Test" --num_urls=5 --output="test.json"
+    
+    # Test with different keywords
+    python wiki_extractor.py --keyword="Science" --num_urls=10 --output="test2.json"
+    
+    # Test edge cases
+    python wiki_extractor.py --keyword="Test" --num_urls=5000 --output="test3.json"
+    ```
+  </Step>
+
+  <Step title="Submit a pull request">
+    1. Commit your changes:
+    ```bash
+    git add .
+    git commit -m "Add descriptive commit message"
+    ```
+
+    2. Push to your fork:
+    ```bash
+    git push origin feature/your-feature-name
+    ```
+
+    3. Create a pull request on GitHub with a clear description of your changes
+  </Step>
+</Steps>
+
+### Contributing to Documentation
+
+<Tabs>
+  <Tab title="Edit on GitHub">
+    1. Navigate to the [docs folder](https://github.com/shyam-patadia/Wikipedia_Extractor/tree/main/docs)
+    2. Click on the page you want to edit
+    3. Click the pencil icon (Edit this file)
+    4. Make your changes
+    5. Submit a pull request
+  </Tab>
+
+  <Tab title="Local Development">
+    1. Fork and clone the repository
+    2. Install Mintlify CLI:
+    ```bash
+    npm i -g mintlify
+    ```
+
+    3. Navigate to the docs directory:
+    ```bash
+    cd docs
+    ```
+
+    4. Start the dev server:
+    ```bash
+    mintlify dev
+    ```
+
+    5. Preview changes at `http://localhost:3000`
+    6. Submit a pull request with your changes
+  </Tab>
+</Tabs>
+
+## Areas for Contribution
+
+We welcome contributions in these areas:
+
+### High Priority
+
+<CardGroup cols={2}>
+  <Card title="API Limit Extension" icon="database">
+    Find ways to extract more than 10,000 results by working around Wikipedia API limitations.
+  </Card>
+
+  <Card title="Error Handling" icon="shield-check">
+    Improve error handling for edge cases like missing articles, network failures, or parsing errors.
+  </Card>
+
+  <Card title="Output Formats" icon="file-export">
+    Add support for additional output formats (CSV, XML, etc.) beyond JSON.
+  </Card>
+
+  <Card title="Performance" icon="gauge-high">
+    Optimize extraction speed for large datasets, possibly with parallel processing.
+  </Card>
+</CardGroup>
+
+### Other Contributions
+
+- **Multi-language support**: Extend beyond English Wikipedia
+- **Rate limiting**: Add configurable delays to respect Wikipedia's servers
+- **Resume capability**: Allow resuming interrupted extractions
+- **Better filtering**: Add options to filter by article categories or criteria
+- **Documentation**: Improve examples, tutorials, and troubleshooting guides
+- **Testing**: Add unit tests and integration tests
+
+## Coding Guidelines
+
+### Python Style
+
+- Follow [PEP 8](https://pep8.org/) style guidelines
+- Use descriptive variable and function names
+- Add docstrings to all functions (see existing code for format)
+- Keep functions focused and single-purpose
+
+**Example:**
+```python
+def generate_output_dictionary(element):
+    """Generates a dictionary object containing a URL of the related article and its content
+
+    Args:
+        element: HTML element from which we want to extract the URL
+
+    Returns:
+        dict: Contains 2 keys named "url" and "content"
+    """
+    # Implementation here
+```
+
+### Documentation Style
+
+- Use active voice and address the reader as "you"
+- Keep sentences concise - one idea per sentence
+- Use sentence case for headings
+- Include code examples wherever applicable
+- Bold UI elements: Click **Settings**
+- Use code formatting for file names, commands, and code references
+
+## Pull Request Guidelines
+
+When submitting a pull request:
+
+<Accordion title="Write a clear description">
+  Include:
+  - What changes you made
+  - Why you made them
+  - How to test the changes
+  - Any breaking changes or considerations
+</Accordion>
+
+<Accordion title="Keep changes focused">
+  - One feature or fix per pull request
+  - Don't mix unrelated changes
+  - Don't include formatting changes with feature changes
+</Accordion>
+
+<Accordion title="Update documentation">
+  If your code changes affect:
+  - Command-line arguments
+  - Output format
+  - Dependencies
+  - Installation process
+  
+  Update the relevant documentation pages.
+</Accordion>
+
+<Accordion title="Test thoroughly">
+  Before submitting:
+  - Test with various keywords and URL counts
+  - Test edge cases (0 results, special characters, etc.)
+  - Verify existing functionality still works
+  - Check that output JSON is valid
+</Accordion>
+
+## Code of Conduct
+
+- Be respectful and inclusive
+- Provide constructive feedback
+- Focus on what's best for the community
+- Show empathy towards other contributors
+
+<Warning>
+Do not commit sensitive information like API keys, credentials, or personal data.
+</Warning>
+
+## Questions?
+
+If you have questions about contributing:
+
+- Open an issue on GitHub for discussion
+- Review existing pull requests for examples
+- Check the [troubleshooting guide](/troubleshooting) for common issues
+
+<Tip>
+Start with small contributions like documentation improvements or bug fixes to familiarize yourself with the codebase and contribution process.
+</Tip>
+
+## Recognition
+
+All contributors will be recognized in the project. Thank you for helping make Wikipedia Extractor better!

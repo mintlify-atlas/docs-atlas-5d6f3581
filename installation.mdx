@@ -1,0 +1,74 @@
+---
+title: Installation
+description: Install Wikipedia Extractor and its dependencies
+---
+
+Wikipedia Extractor requires Python 3.6 or higher. Follow these steps to install the tool and its dependencies.
+
+## Prerequisites
+
+Before installing Wikipedia Extractor, ensure you have:
+
+- Python 3.6 or higher installed
+- pip package manager
+- Internet connection for downloading dependencies
+
+## Install dependencies
+
+<Steps>
+  <Step title="Clone or download the source files">
+    Download the Wikipedia Extractor source files to your local machine:
+    
+    - `wiki_extractor.py` (main CLI script)
+    - `utils.py` (utility functions)
+    - `requirements.txt` (dependencies)
+  </Step>
+
+  <Step title="Navigate to the project directory">
+    Open your terminal and navigate to the directory containing the source files:
+    
+    ```bash
+    cd path/to/wikipedia-extractor
+    ```
+  </Step>
+
+  <Step title="Install required packages">
+    Install all dependencies using pip and the requirements.txt file:
+    
+    ```bash
+    pip install -r requirements.txt
+    ```
+    
+    This will install the following packages:
+    
+    - `beautifulsoup4==4.11.1` - HTML parsing and web scraping
+    - `requests==2.25.1` - HTTP library for API calls
+    - `tqdm==4.59.0` - Progress bar visualization
+    - `Wikipedia-API==0.5.4` - Wikipedia content extraction
+  </Step>
+
+  <Step title="Verify installation">
+    Verify that the tool is ready to use by running the help command:
+    
+    ```bash
+    python wiki_extractor.py --help
+    ```
+    
+    You should see the available command-line arguments displayed.
+  </Step>
+</Steps>
+
+<Note>
+  The tool uses the English Wikipedia API by default. All searches and content extraction will be in English.
+</Note>
+
+## System requirements
+
+- **Python version**: 3.6+
+- **Disk space**: Varies based on the number of articles extracted (each article can be several KB)
+- **Memory**: Minimum 512 MB RAM recommended for processing large batches
+- **Network**: Stable internet connection required for API requests
+
+## Next steps
+
+Once installation is complete, proceed to the [Quickstart guide](/quickstart) to learn how to extract Wikipedia articles.

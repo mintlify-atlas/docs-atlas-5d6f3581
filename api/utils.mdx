@@ -1,0 +1,154 @@
+---
+title: 'Utility Functions'
+description: 'Core utility functions for Wikipedia content extraction and processing'
+---
+
+## Overview
+
+The `utils.py` module provides three essential utility functions that handle Wikipedia content extraction, HTML parsing, and JSON file generation. These functions work together to scrape Wikipedia search results and extract article content.
+
+## Constants
+
+```python
+WIKIPEDIA_URL_EXTENSION = "https://en.wikipedia.org"
+```
+
+Base URL for constructing full Wikipedia article URLs.
+
+## Functions
+
+### generate_output_dictionary
+
+Generates a dictionary object containing the URL of a related article and its full content.
+
+```python
+def generate_output_dictionary(element)
+```
+
+<ParamField path="element" type="HTML element">
+  An HTML element (BeautifulSoup element) from which to extract the Wikipedia article URL and title. Must have a `data-serp-pos` attribute to be processed.
+</ParamField>
+
+<ResponseField name="output_dict" type="dictionary">
+  A dictionary containing two keys:
+  - `url` (string): Full Wikipedia article URL constructed from `WIKIPEDIA_URL_EXTENSION` + element's `href` attribute
+  - `content` (string): Full text content of the Wikipedia article extracted using the wikipediaapi library
+  
+  Returns `None` if the element does not have a `data-serp-pos` attribute.
+</ResponseField>
+
+#### Implementation Details
+
+The function checks if the element has a `data-serp-pos` attribute before processing. It combines the base Wikipedia URL with the element's href attribute to construct the full article URL, and uses the `wikipedia_api_class` to fetch the article's text content using the element's title attribute.
+
+**Example from source:**
+```python
+if element.has_attr('data-serp-pos') == True:
+    ouput_dict = {}
+    ouput_dict['url'] = WIKIPEDIA_URL_EXTENSION + element['href']
+    ouput_dict['content'] = wikipedia_api_class.page(element['title']).text
+    return ouput_dict
+```
+
+---
+
+### generate_final_list
+
+Sends a GET request to the specified Wikipedia search URL, parses the HTML response, and extracts article information from all search results.
+
+```python
+def generate_final_list(page_url)
+```
+
+<ParamField path="page_url" type="string" required>
+  The complete Wikipedia search API URL to fetch results from. Should be formatted according to the Wikipedia search API specification.
+</ParamField>
+
+<ResponseField name="list_final_output" type="list">
+  A list of dictionaries, where each dictionary contains:
+  - `url`: The full Wikipedia article URL
+  - `content`: The complete article text content
+  
+  The list length corresponds to the number of valid search results found on the page.
+</ResponseField>
+
+#### Implementation Details
+
+This function:
+1. Sends a GET request to the provided URL
+2. Parses the HTML response using BeautifulSoup
+3. Locates the search results container (`div#mw-content-text > ul.mw-search-results`)
+4. Extracts all anchor (`<a>`) elements from the results
+5. Maps each element through `generate_output_dictionary()` with a progress bar (tqdm)
+6. Returns the compiled list of article data
+
+**Example from source:**
+```python
+response = requests.get(url=page_url)
+soup = BeautifulSoup(response.content, 'html.parser')
+link_info = soup.find('div', {"id": "mw-content-text"}).find('ul',
+                                                            class_="mw-search-results").find_all('a')
+list_final_output = list(tqdm(map(generate_output_dictionary, link_info)))
+return list_final_output
+```
+
+---
+
+### generate_json
+
+Generates a JSON file from the provided list data with automatic `.json` extension handling.
+
+```python
+def generate_json(final_list, output_file_name)
+```
+
+<ParamField path="final_list" type="list" required>
+  A list object to be serialized and stored in JSON format. Typically the output from `generate_final_list()`.
+</ParamField>
+
+<ParamField path="output_file_name" type="string" required>
+  The name of the output file. Can be provided with or without the `.json` extension. If the extension is omitted, it will be automatically appended.
+</ParamField>
+
+<ResponseField name="return" type="None">
+  This function does not return a value. It writes the JSON data directly to a file.
+</ResponseField>
+
+#### Implementation Details
+
+The function intelligently handles the output filename:
+- If `.json` is already in the filename, it uses the name as-is
+- If `.json` is not present, it automatically appends `.json` to the filename
+- Uses Python's `json.dump()` to write the data with proper JSON formatting
+
+**Example from source:**
+```python
+if ".json" in output_file_name:
+    with open(output_file_name, 'w') as f:
+        json.dump(final_list, f) 
+else:
+    with open(output_file_name+".json", 'w') as f:
+        json.dump(final_list, f)
+```
+
+## Dependencies
+
+The utility module requires the following packages:
+- `requests` - For HTTP GET requests to Wikipedia
+- `beautifulsoup4` - For HTML parsing
+- `wikipediaapi` - For extracting article content
+- `tqdm` - For progress bar display
+- `json` - For JSON serialization
+
+## Wikipedia API Configuration
+
+The module initializes a Wikipedia API client with the following configuration:
+
+```python
+wikipedia_api_class = wikipediaapi.Wikipedia(
+    language='en', 
+    extract_format=wikipediaapi.ExtractFormat.WIKI
+)
+```
+
+This client is configured for English Wikipedia articles with WIKI format extraction.

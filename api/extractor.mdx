@@ -1,0 +1,198 @@
+---
+title: 'Main Extractor Logic'
+description: 'Core extraction workflow and Wikipedia API integration for the CLI tool'
+---
+
+## Overview
+
+The `wiki_extractor.py` module contains the main script logic that orchestrates Wikipedia content extraction. It handles command-line arguments, manages API requests, and implements special logic for handling large result sets exceeding 5000 URLs.
+
+## Wikipedia API URL Format
+
+The extractor uses Wikipedia's search API with the following URL format:
+
+```python
+WIKIPEDIA_API = "https://en.wikipedia.org/w/index.php?title=Special:Search&limit={0}&offset={1}&profile=default&search={2}&ns0=1"
+```
+
+### URL Parameters
+
+<ParamField path="{0} - limit" type="integer">
+  The maximum number of search results to return. Can be up to 5000 per request.
+</ParamField>
+
+<ParamField path="{1} - offset" type="integer">
+  The starting position for results. Used for pagination when requesting more than 5000 results.
+</ParamField>
+
+<ParamField path="{2} - search" type="string">
+  The search keyword(s). Spaces are replaced with `+` symbols for URL encoding.
+</ParamField>
+
+<ParamField path="profile" type="string" default="default">
+  The search profile to use (fixed as "default").
+</ParamField>
+
+<ParamField path="ns0" type="integer" default="1">
+  Namespace filter. Set to `1` to search only in the main article namespace.
+</ParamField>
+
+## Command-Line Arguments
+
+The script accepts three command-line arguments:
+
+<ParamField path="--keyword" type="string" required>
+  The keyword to search for on Wikipedia. Spaces in the keyword are automatically replaced with `+` for URL compatibility.
+  
+  **Example:** `--keyword "machine learning"`
+</ParamField>
+
+<ParamField path="--num_urls" type="integer" required>
+  The number of URLs to scrape. Must be between 1 and 10,000. Values above 10,000 will trigger an error.
+  
+  **Example:** `--num_urls 100`
+</ParamField>
+
+<ParamField path="--output" type="string" required>
+  The output filename for the JSON results. The `.json` extension is optional and will be added automatically if not provided.
+  
+  **Example:** `--output results` or `--output results.json`
+</ParamField>
+
+## Extraction Workflow
+
+The main extraction logic follows different paths based on the number of requested URLs:
+
+### Standard Request (≤ 5000 URLs)
+
+For requests of 5000 URLs or fewer, the workflow is straightforward:
+
+```python
+if (args.num_urls <= 5000):
+    page_url = WIKIPEDIA_API.format(args.num_urls, OFF_SET, args.keyword)
+    listOfContent = generate_final_list(page_url)
+    generate_json(listOfContent, args.output)
+```
+
+**Process:**
+1. Format the Wikipedia API URL with the requested limit, offset of 0, and search keyword
+2. Call `generate_final_list()` to fetch and parse results
+3. Write results to JSON file using `generate_json()`
+
+### Large Request (5001-10000 URLs)
+
+For requests between 5001 and 10,000 URLs, the script splits the request into two parts due to Wikipedia's 5000-result limit per request:
+
+```python
+else:
+    page_url = WIKIPEDIA_API.format(args.num_urls, OFF_SET, args.keyword)
+    listPart1 = generate_final_list(page_url)
+    OFF_SET = 5000
+    rmaining_number_of_urls = args.num_urls - OFF_SET
+    page_url_offset_changed = WIKIPEDIA_API.format(rmaining_number_of_urls, OFF_SET, args.keyword)
+    listPart2 = generate_final_list(page_url_offset_changed)
+    finalList = listPart1 + listPart2
+    generate_json(finalList, args.output)
+```
+
+**Process:**
+1. **First Request:** Fetch the first 5000 results with offset 0
+2. **Second Request:** 
+   - Set offset to 5000
+   - Calculate remaining URLs needed (e.g., if 7500 requested, remaining = 2500)
+   - Fetch results starting from position 5000
+3. **Concatenation:** Combine both result lists
+4. Write the complete results to JSON file
+
+### Invalid Request (> 10000 URLs)
+
+Requests exceeding 10,000 URLs are rejected with an error:
+
+```python
+if (args.num_urls > 10000):
+    sys.exit("An error has occurred while searching: Could not retrieve results. Up to 10000 search results are supported, but results starting at 10000 were requested.")
+```
+
+This matches Wikipedia's maximum search result limit.
+
+## Offset Logic Explained
+
+The offset mechanism enables pagination for large result sets:
+
+<Note>
+**Why Offset is Needed:**
+
+Wikipedia's search API has a hard limit of 5000 results per request. To retrieve more than 5000 results, the tool uses an offset parameter to request the next batch of results starting from position 5000.
+</Note>
+
+**Example:** Requesting 7500 URLs
+
+```python
+# First request
+limit = 5000
+offset = 0
+# URL: ...limit=5000&offset=0&search=keyword
+# Returns: Results 1-5000
+
+# Second request
+limit = 2500  # (7500 - 5000)
+offset = 5000
+# URL: ...limit=2500&offset=5000&search=keyword
+# Returns: Results 5001-7500
+
+# Final output: 7500 total results
+```
+
+## Input Data Formatting
+
+Before making API requests, the keyword is formatted for URL compatibility:
+
+```python
+args.keyword = str(args.keyword).replace(" ", "+")
+```
+
+This converts spaces to `+` symbols, ensuring multi-word search queries work correctly in the URL.
+
+**Example:**
+- Input: `"machine learning"`
+- Formatted: `"machine+learning"`
+- Final URL: `...search=machine+learning...`
+
+## Error Handling
+
+The script implements basic error handling:
+
+- **Exceeding 10,000 URLs:** Script exits with a descriptive error message explaining Wikipedia's limit
+- **JSON Extension:** Automatically handled by `generate_json()` function
+- **Network/Parsing Errors:** Handled by underlying utility functions
+
+## Complete Workflow Example
+
+Command:
+```bash
+python wiki_extractor.py --keyword "artificial intelligence" --num_urls 6000 --output ai_articles
+```
+
+Execution flow:
+1. Parse arguments: `keyword="artificial intelligence"`, `num_urls=6000`, `output="ai_articles"`
+2. Format keyword: `"artificial+intelligence"`
+3. Check if `6000 > 10000`: No, continue
+4. Check if `6000 <= 5000`: No, use offset logic
+5. First request: Fetch 5000 results with `offset=0`
+6. Second request: Fetch 1000 results with `offset=5000`
+7. Concatenate both lists (5000 + 1000 = 6000 results)
+8. Write to `ai_articles.json`
+
+## Dependencies
+
+The main extractor imports:
+- `argparse` - Command-line argument parsing
+- `sys` - System operations (exit on error)
+- `utils` - All utility functions (generate_final_list, generate_json, generate_output_dictionary)
+
+## Constants
+
+```python
+WIKIPEDIA_API = "https://en.wikipedia.org/w/index.php?title=Special:Search&limit={0}&offset={1}&profile=default&search={2}&ns0=1"
+OFF_SET = 0  # Initial offset value
+```
